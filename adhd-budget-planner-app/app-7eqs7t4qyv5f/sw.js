@@ -1,6 +1,6 @@
-/* Plainsight hosted copy: cache-first for this folder only. ppc-adhd-budget-planner-app-ea84d52f36a5 is replaced by ppc_build.app with
+/* Plainsight hosted copy: cache-first for this folder only. ppc-adhd-budget-planner-app-7804329af5d8 is replaced by ppc_build.app with
    ppc-<slug>-<first 12 characters of the build's sha256>, so a new build gets a new cache. */
-var CACHE = 'ppc-adhd-budget-planner-app-ea84d52f36a5';
+var CACHE = 'ppc-adhd-budget-planner-app-7804329af5d8';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));

@@ -25,7 +25,7 @@ html[data-theme=navy]{--bg:#141B2B;--surface:#1F2A44;--ink:#F3EEE4;--mute:#C3CAD
 html { font-size: 100%; -webkit-text-size-adjust: 100%; }
 html[data-text=large] { font-size: 125%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: PSans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-       font-size: 1rem; line-height: 1.5; min-height: 100vh; overflow-wrap: anywhere; }
+       font-size: 1rem; line-height: 1.5; min-height: 100vh; overflow-wrap: break-word; }   /* break-word, not anywhere: a word never shrinks a column to letters */
 h1, h2, h3, .serif { font-family: PSerif, Georgia, serif; font-weight: 600; line-height: 1.2; overflow-wrap: normal; word-break: normal; }
 h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
 h2 { font-size: 1.25rem; margin: 1.25rem 0 .5rem; }
@@ -75,14 +75,15 @@ section[hidden], [hidden] { display: none !important; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .7rem; margin: .8rem 0; }
 .tile { background: var(--tile); color: var(--tile-ink); border-radius: 14px; padding: .8rem 1rem; }
 .tile .label { font-size: .85rem; }
-.tile .value { font-family: PSerif, Georgia, serif; font-weight: 600; font-size: 1.6rem; line-height: 1.15; }
+.tile .value { font-family: PSerif, Georgia, serif; font-weight: 600; font-size: 1.6rem; line-height: 1.15; white-space: nowrap; overflow-wrap: normal; }
 .big { font-family: PSerif, Georgia, serif; font-weight: 600; font-size: clamp(2.6rem, 9vw, 4.5rem); line-height: 1.05; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .row > .grow { flex: 1 1 10rem; min-width: 0; }
 .list { list-style: none; margin: 0; padding: 0; }
-.list li { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+.list li { display: flex; align-items: center; gap: .3rem .6rem; padding: .55rem 0; border-bottom: 1px solid var(--line); min-height: 44px; flex-wrap: wrap; }
 .list li:last-child { border-bottom: 0; }
-.list .grow { flex: 1; min-width: 0; }
+.list .grow, .list .entry-main { flex: 1 1 11rem; min-width: min(11rem, 100%); overflow-wrap: normal; }
+/* a row's text column keeps a real width (11rem): when the row is too narrow the amount and buttons wrap below it, words never break */
 .chip { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .1rem .65rem; font-size: .85rem; font-weight: 600; }
 .status { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
 .status.good { color: var(--good); } .status.warn { color: var(--warn); } .status.over { color: var(--over); }
@@ -213,7 +214,6 @@ html[data-theme=navy] .preview { color: var(--good); }
 .list .neg::before { content: "-"; }
 .list .pos { color: var(--good); }
 .list .pos::before { content: "+"; }
-.entry-main { flex: 1; min-width: 0; }
 .entry-main .t { font-weight: 600; }
 .icon-btn { padding: .4rem; min-width: 44px; }
 .coming .list li { min-height: 44px; }
@@ -1024,7 +1024,7 @@ window.PPC_CFG = {"name":"Budget App","slug":"adhd-budget-planner-app","version"
         el.style.fontSize = Math.max(14, Math.floor(fs * avail / need * 0.97)) + 'px';
       }
     },
-    fitAll: function () { ui.$$('.big, [data-ppc-fit]').forEach(ui.fit); },
+    fitAll: function () { ui.$$('.big, .tile .value, [data-ppc-fit]').forEach(ui.fit); },
     inTemp: function (href) {
       var p = decodeURIComponent(String(href || '')).replace(/\\/g, '/');
       return /\/temp\//i.test(p) || /\.zip(\/|$)/i.test(p) || /\/var\/folders\//.test(p);
@@ -2221,6 +2221,7 @@ PPC.exampleState = function (today, tpl) {
           btn('Add to it', { 'data-testid': 'fund-add', 'aria-describedby': 'fund-h-' + f.id, onclick: function () { fundMove(f, false); } }, 'plus'),
           btn(here ? 'Use from it' : 'Bring back', { 'data-testid': 'fund-use', 'aria-describedby': 'fund-h-' + f.id, onclick: function () { fundMove(f, true); } }))));
     });
+    ui.fitAll();
   }
 
   /* ---------------- render: Month ---------------- */
@@ -2256,6 +2257,7 @@ PPC.exampleState = function (today, tpl) {
     rows.forEach(function (x) { list.appendChild(entryRow(x, true)); });
     ui.tid('month-empty').hidden = rows.length > 0;
     ui.tid('month-next').disabled = m >= t.slice(0, 7);
+    ui.fitAll();
   }
   /* the Note column: what the person typed, or what the entry is (a bill's name, a set-aside move); never the category again */
   function csvNote(x) { return x.type === 'spend' ? (x.note || '') + (x.fund && fundOf(x.fund) ? (x.note ? ' ' : '') + '(from ' + fundOf(x.fund).name + ')' : '') : x.type === 'income' && !x.ref ? (x.note || '') : txLabel(x); }
